@@ -12,14 +12,26 @@ import/export.
 - **RGB effect** — pick any of the 7 firmware presets. (The firmware has no custom
   colour/brightness — [proven](docs/protocol.md), not a limitation of this app.)
 - **DPI** — six fully editable stage values (100–10,000), plus the active stage.
-- **Polling rate** — 125 / 250 / 500 / 1000 Hz.
+- **Polling rate** — 125 / 250 / 500 / 1000 Hz (over the 2.4 GHz dongle; wired is fixed at 1000 Hz).
 - **Scroll direction** — normal / reversed.
 - **Profiles** — export the current config to JSON and import it back.
 - **Developer tools** — a raw 64-byte packet sender + reply viewer for further
   reverse-engineering.
+- **Button remapping (experimental)** — set each of the 6 buttons (incl. the DPI
+  button) to a mouse button, DPI cycle/+/−, a keyboard key/combo (e.g. Ctrl+C), a
+  media key, a macro, or disabled. One button must stay as left click.
+- **Read from mouse** — loads current settings and buttons on connect.
+- **Media keys** on any button — play/pause, volume, mute, tracks, brightness, browser
+  and app keys.
+- **Device panel** — battery level and charging, firmware build, sensor, manufacture date.
+- **Factory reset** — restores DPI, polling, scroll, lighting and all buttons (asks first).
 
-Decoded but **not yet implemented** (need more reverse-engineering): button
-remapping and macros — see [`docs/protocol.md`](docs/protocol.md).
+- **Macros (experimental)** — up to 32 macros stored on the mouse: record keys and
+  mouse clicks with real timing, type text, or start from presets; edit step delays;
+  assign to any button with repeat-while-held, play N times, or toggle modes.
+
+**Not decoded:** lift-off distance, debounce. See
+[`docs/protocol.md`](docs/protocol.md).
 
 See [`docs/research.md`](docs/research.md) for background and
 [`docs/protocol.md`](docs/protocol.md) for the byte-level protocol map.

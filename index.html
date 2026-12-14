@@ -3,73 +3,209 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cb-helios — Configurator</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
-      h1 { font-size: 1.4rem; }
-      fieldset { border: 1px solid #ccc; border-radius: 8px; margin: 1rem 0; padding: 0.75rem 1rem; }
-      fieldset:disabled { opacity: 0.5; }
-      legend { font-weight: 600; padding: 0 0.4rem; }
-      label { display: inline-block; }
-      pre { background: #f4f4f5; padding: 1rem; border-radius: 8px; overflow-x: auto; }
-      button { font-size: 1rem; padding: 0.4rem 0.9rem; cursor: pointer; }
-      input.dpi { width: 5.5rem; }
-      .row { margin: 0.4rem 0; }
-      small { color: #666; }
-    </style>
+    <meta name="color-scheme" content="dark light" />
+    <title>Helios Configurator</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='28' rx='9' fill='%237c5cff'/%3E%3Crect x='15' y='7' width='2' height='6' rx='1' fill='white'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <h1>Cosmic Byte Helios — Configurator</h1>
-    <p>Open in desktop Chrome/Edge/Brave, connect the mouse <strong>wired</strong>, then Connect.</p>
-    <button id="connect">Connect mouse</button>
-
-    <fieldset id="rgbControls" disabled>
-      <legend>RGB effect</legend>
-      <label for="effect">Effect:</label>
-      <select id="effect"></select>
-      <div class="row"><small>Firmware supports 7 preset effects only — no custom colour or brightness.</small></div>
-    </fieldset>
-
-    <fieldset id="dpiControls" disabled>
-      <legend>DPI &amp; settings</legend>
-      <div class="row">
-        DPI stages:
-        <input class="dpi" type="number" min="100" max="10000" step="100" />
-        <input class="dpi" type="number" min="100" max="10000" step="100" />
-        <input class="dpi" type="number" min="100" max="10000" step="100" />
-        <input class="dpi" type="number" min="100" max="10000" step="100" />
-        <input class="dpi" type="number" min="100" max="10000" step="100" />
-        <input class="dpi" type="number" min="100" max="10000" step="100" />
+    <!-- ===== Top bar ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="var(--accent)" />
+              <stop offset="1" stop-color="var(--accent-2)" />
+            </linearGradient>
+          </defs>
+          <rect x="7" y="2" width="18" height="28" rx="9" fill="url(#g)" />
+          <rect x="15" y="7" width="2" height="6" rx="1" fill="#fff" opacity=".9" />
+          <path d="M7 14h18" stroke="#fff" stroke-opacity=".35" />
+        </svg>
+        <div>
+          <div class="brand-name">Helios <span>Configurator</span></div>
+          <div class="brand-sub">Cosmic Byte Helios · WebHID</div>
+        </div>
       </div>
-      <div class="row"><label for="activeStage">Active stage:</label> <select id="activeStage"></select></div>
-      <div class="row"><label for="polling">Polling rate:</label> <select id="polling"></select></div>
-      <div class="row"><label><input type="checkbox" id="scrollRev" /> Reverse scroll direction</label></div>
-      <div class="row"><button id="applySettings">Apply to mouse</button></div>
-    </fieldset>
+      <div class="topbar-actions">
+        <span id="connStatus" class="pill" data-state="off"><i></i><b>Not connected</b></span>
+        <button id="themeToggle" class="icon-btn" title="Switch light / dark theme" aria-label="Switch theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" /></svg>
+        </button>
+        <button id="connect" class="btn primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v6a5 5 0 0 1-10 0V7Zm3-4v4m4-4v4m-2 11v3" /></svg>
+          Connect mouse
+        </button>
+      </div>
+    </header>
 
-    <fieldset id="profileControls" disabled>
-      <legend>Profile</legend>
-      <button id="exportBtn">Export JSON</button>
-      <label>Import: <input type="file" id="importFile" accept="application/json" /></label>
-    </fieldset>
+    <main class="shell">
+      <!-- ===== Welcome / status strip ===== -->
+      <section id="hero" class="hero">
+        <div>
+          <h1>Tune your Helios</h1>
+          <p>
+            Plug the mouse in <strong>with the USB cable</strong> (or the 2.4 GHz dongle), open this page in
+            desktop Chrome, Edge or Brave, then press <strong>Connect mouse</strong>.
+          </p>
+        </div>
+        <ol class="steps">
+          <li><span>1</span>Plug in by cable</li>
+          <li><span>2</span>Connect &amp; pick “USB MOUSE”</li>
+          <li><span>3</span>Change settings &amp; apply</li>
+        </ol>
+      </section>
 
-    <details>
-      <summary>Developer tools</summary>
-      <fieldset id="devControls" disabled>
-        <legend>Raw packet</legend>
-        <input id="raw" type="text" size="60" placeholder="55 0e 01 0b 30" />
-        <button id="send">Send</button>
-        <div class="row"><small>Sends any hex, padded to 64 bytes, on report 0. Replies appear below.</small></div>
-      </fieldset>
-    </details>
+      <div class="status-bar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z" /></svg>
+        <pre id="output">Not connected.</pre>
+      </div>
 
-    <pre id="output">Not connected.</pre>
-    <pre id="replies">Replies from mouse will appear here.</pre>
+      <div class="grid">
+        <!-- ===== Left column ===== -->
+        <div class="col">
+          <fieldset id="deviceControls" class="card" disabled>
+            <legend><span class="ico">🔋</span>Device</legend>
+            <div class="battery">
+              <div class="battery-head">
+                <span class="label">Battery</span>
+                <strong id="battery">—</strong>
+              </div>
+              <div class="meter"><div id="batteryBar"></div></div>
+            </div>
+            <p id="deviceInfo" class="muted small">Connect to read firmware and serial info.</p>
+            <div class="actions">
+              <button id="refreshBattery" class="btn">Refresh</button>
+              <button id="factoryReset" class="btn danger">Factory reset…</button>
+            </div>
+            <p class="muted small">Factory reset restores DPI, polling, scroll, lighting and all buttons.</p>
+          </fieldset>
 
-    <p><small>
-      Not affiliated with Cosmic Byte. Button remapping and macros are partially decoded
-      but not yet implemented (need more reverse-engineering).
-    </small></p>
+          <fieldset id="rgbControls" class="card" disabled>
+            <legend><span class="ico">🌈</span>Lighting</legend>
+            <label for="effect" class="sr-only">Effect</label>
+            <select id="effect" class="sr-only"></select>
+            <div id="effectTiles" class="tiles"></div>
+            <p class="muted small">The firmware has 7 preset effects — custom colour and brightness aren't supported.</p>
+          </fieldset>
+
+          <fieldset id="dpiControls" class="card" disabled>
+            <legend><span class="ico">🎯</span>DPI &amp; performance</legend>
+            <div class="stages">
+              <label class="stage" style="--c: #ff3b3b"><span class="dot"></span><span class="n">1</span><input class="dpi" type="number" min="100" max="10000" step="100" /></label>
+              <label class="stage" style="--c: #3ad36a"><span class="dot"></span><span class="n">2</span><input class="dpi" type="number" min="100" max="10000" step="100" /></label>
+              <label class="stage" style="--c: #3b7bff"><span class="dot"></span><span class="n">3</span><input class="dpi" type="number" min="100" max="10000" step="100" /></label>
+              <label class="stage" style="--c: #ffd23b"><span class="dot"></span><span class="n">4</span><input class="dpi" type="number" min="100" max="10000" step="100" /></label>
+              <label class="stage" style="--c: #c64bff"><span class="dot"></span><span class="n">5</span><input class="dpi" type="number" min="100" max="10000" step="100" /></label>
+              <label class="stage" style="--c: #2fe0e0"><span class="dot"></span><span class="n">6</span><input class="dpi" type="number" min="100" max="10000" step="100" /></label>
+            </div>
+            <p class="muted small">Stage colours match the mouse's DPI indicator. 100–10,000 in steps of 100.</p>
+            <div class="form-grid">
+              <label for="activeStage">Active stage</label>
+              <select id="activeStage"></select>
+              <label for="polling">Polling rate</label>
+              <select id="polling"></select>
+              <span>Scroll</span>
+              <label class="switch"><input type="checkbox" id="scrollRev" /><span class="track"></span>Reverse direction</label>
+            </div>
+            <p class="muted small">Polling only changes over the 2.4 GHz dongle — wired is fixed at 1000 Hz.</p>
+            <div class="actions">
+              <button id="applySettings" class="btn primary">Apply to mouse</button>
+              <button id="readSettings" class="btn">Read from mouse</button>
+            </div>
+          </fieldset>
+
+          <fieldset id="profileControls" class="card" disabled>
+            <legend><span class="ico">💾</span>Profile</legend>
+            <p class="muted small">Save everything on this page — settings, buttons and macros — to a file, or load one back.</p>
+            <div class="actions">
+              <button id="exportBtn" class="btn">Export JSON</button>
+              <label class="btn file-btn">Import JSON<input type="file" id="importFile" accept="application/json" /></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- ===== Right column ===== -->
+        <div class="col">
+          <fieldset id="buttonControls" class="card" disabled>
+            <legend><span class="ico">🖱️</span>Buttons <em class="tag">experimental</em></legend>
+            <div class="button-layout">
+              <svg class="mouse-map" viewBox="0 0 120 190" aria-hidden="true">
+                <rect x="10" y="6" width="100" height="178" rx="50" class="body" />
+                <path d="M60 6v70M10 76h100" class="seam" />
+                <rect x="54" y="22" width="12" height="26" rx="6" class="wheel" />
+                <rect x="54" y="56" width="12" height="9" rx="3" class="dpi-btn" />
+                <rect x="4" y="88" width="10" height="20" rx="4" class="side" />
+                <rect x="4" y="112" width="10" height="20" rx="4" class="side" />
+                <text x="33" y="45">1</text><text x="85" y="45">2</text>
+                <text x="60" y="18">3</text><text x="22" y="102">5</text><text x="22" y="126">4</text>
+                <text x="74" y="64">6</text>
+              </svg>
+              <div id="buttonRows"></div>
+            </div>
+            <div class="actions">
+              <button id="applyButtons" class="btn primary">Apply buttons</button>
+              <button id="resetButtons" class="btn">Restore defaults</button>
+            </div>
+            <p class="muted small">
+              For “Keyboard key…”, click the box and press the key or combo (e.g. Ctrl+C). One button must
+              stay as Left click.
+            </p>
+          </fieldset>
+
+          <fieldset id="macroControls" class="card" disabled>
+            <legend><span class="ico">⚡</span>Macros <em class="tag">experimental</em></legend>
+            <div class="macro-top">
+              <select id="macroList" size="6" aria-label="Macros"></select>
+              <div class="macro-side">
+                <button id="macroAdd" class="btn">+ New macro</button>
+                <select id="macroPreset" aria-label="Add a preset"><option value="">Add a preset…</option></select>
+                <button id="macroDelete" class="btn ghost-danger">Delete</button>
+              </div>
+            </div>
+            <div id="macroEditor" class="macro-editor">
+              <label class="field">Name <input id="macroName" maxlength="40" /></label>
+              <div class="recorder">
+                <button id="macroRecord" class="btn rec">● Record</button>
+                <input id="macroRecorder" readonly placeholder="Press Record, then type / click here" />
+                <button id="macroClear" class="btn">Clear</button>
+              </div>
+              <div class="text-row">
+                <input id="macroText" placeholder="Text to type" />
+                <button id="macroAddText" class="btn">Add text</button>
+                <label class="delay">Delay <input id="macroDelay" type="number" value="30" min="0" max="65535" /> ms</label>
+              </div>
+              <ol id="macroSteps"></ol>
+            </div>
+            <p id="macroUsage" class="muted small"></p>
+            <div class="actions">
+              <button id="macroSave" class="btn primary">Save macros to mouse</button>
+            </div>
+            <p class="muted small">
+              The mouse can't send macros back, so this page keeps your macro list in the browser (and in
+              exported profiles). Saving replaces every macro on the mouse. Assign macros in Buttons.
+            </p>
+          </fieldset>
+        </div>
+      </div>
+
+      <details class="card dev">
+        <summary>Developer tools</summary>
+        <fieldset id="devControls" disabled>
+          <legend class="sr-only">Raw packet</legend>
+          <div class="text-row">
+            <input id="raw" type="text" placeholder="55 0e 01 0b 30" spellcheck="false" />
+            <button id="send" class="btn">Send</button>
+          </div>
+          <p class="muted small">Sends any hex, padded to 64 bytes, on report 0. Replies appear below.</p>
+          <pre id="replies">Replies from mouse will appear here.</pre>
+        </fieldset>
+      </details>
+
+      <footer class="foot">
+        Not affiliated with Cosmic Byte · for hardware you own · open source (MIT)
+      </footer>
+    </main>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
